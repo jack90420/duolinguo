@@ -1,9 +1,9 @@
 # Duolinguo
 
 > [!IMPORTANT]
-> **APK Android v0.1.0**
+> **APK Android v0.2.0**
 >
-> [Scarica Duolinguo](https://github.com/jack90420/duolinguo/releases/download/v0.1.0/app-debug.apk) · [Apri la release](https://github.com/jack90420/duolinguo/releases/tag/v0.1.0)
+> [Scarica Duolinguo](https://github.com/jack90420/duolinguo/releases/download/v0.2.0/app-debug.apk) · [Apri la release](https://github.com/jack90420/duolinguo/releases/tag/v0.2.0)
 
 Duolinguo e una piccola app Android indipendente per esercitarsi con l'inglese e l'italiano. Include una lezione interattiva, ripasso di vocaboli, punti XP e una serie giornaliera salvata sul dispositivo.
 
