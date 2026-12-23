@@ -37,16 +37,13 @@ public class MainActivity extends Activity {
     private static final int QUESTIONS_PER_UNIT = 5;
     private static final int DAILY_GOAL_XP = 50;
 
-    // Multiple languages supported natively like Duolinguo (Spanish, French, German, English, Portuguese, Japanese, etc.)
     private final String[] languageNames = {"Inglese", "Spagnolo", "Francese", "Tedesco", "Portoghese", "Giapponese", "Cinese", "Russo"};
     private final String[] languageFlags = {"🇬🇧", "🇪🇸", "🇫🇷", "🇩🇪", "🇵🇹", "🇯🇵", "🇨🇳", "🇷🇺"};
 
-    // Units per language course
     private final String[] unitTitles = {
-        "Fondamenti 1", "Saluti", "Cibo", "Fondamenti 2", "animali", "Famiglia", "Shopping", "Colori", "Tempo libero"
+        "Fondamenti 1", "Saluti", "Cibo", "Fondamenti 2", "Animali", "Famiglia", "Shopping", "Colori", "Tempo libero"
     };
 
-    // Comprehensive phrase database for exercises
     private final String[] prompts = {
         "Good morning", "Hello, how are you?", "Thank you very much", "Water, please", "Nice to meet you",
         "Hola, ¿cómo estás?", "Buenos días", "Por favor", "Gracias", "Mucho gusto",
@@ -130,7 +127,6 @@ public class MainActivity extends Activity {
     private void showHome() {
         buildPage();
 
-        // Top Header: Language Selector & Stats Bar (Streak, XP, Hearts)
         LinearLayout topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
@@ -160,7 +156,6 @@ public class MainActivity extends Activity {
         topBar.addView(statsLayout, new LinearLayout.LayoutParams(0, -2, 1));
         page.addView(topBar, new LinearLayout.LayoutParams(-1, -2));
 
-        // Daily Goal Card
         LinearLayout goalCard = new LinearLayout(this);
         goalCard.setOrientation(LinearLayout.VERTICAL);
         goalCard.setPadding(dp(16), dp(14), dp(16), dp(14));
@@ -173,7 +168,7 @@ public class MainActivity extends Activity {
         goalCard.addView(goalTitle);
 
         int todayXp = preferences.getInt("today_xp", 0);
-        TextView goalProgressText = documentText(todayXp + " / " + DAILY_GOAL_XP + " XP", 16, COLOR_TEXT, true);
+        TextView goalProgressText = text(todayXp + " / " + DAILY_GOAL_XP + " XP", 16, COLOR_TEXT, true);
         goalProgressText.setPadding(0, dp(4), 0, dp(8));
         goalCard.addView(goalProgressText);
 
@@ -186,12 +181,10 @@ public class MainActivity extends Activity {
 
         page.addView(goalCard, goalParams);
 
-        // Learning Path Header
         TextView pathHeader = text("PERCORSO DI APPRENDIMENTO", 14, COLOR_MUTED, true);
         pathHeader.setPadding(0, dp(8), 0, dp(12));
         page.addView(pathHeader);
 
-        // Duolinguo Path Nodes
         int completed = preferences.getInt("lessons_completed_" + currentLanguageIndex, 0);
         for (int i = 0; i < unitTitles.length; i++) {
             final int unitId = i;
@@ -204,7 +197,6 @@ public class MainActivity extends Activity {
             nodeWrapper.setGravity(Gravity.CENTER_HORIZONTAL);
             nodeWrapper.setPadding(0, dp(6), 0, dp(6));
 
-            // Unit title card
             LinearLayout titleBox = new LinearLayout(this);
             titleBox.setOrientation(LinearLayout.VERTICAL);
             titleBox.setPadding(dp(16), dp(12), dp(16), dp(12));
@@ -222,7 +214,6 @@ public class MainActivity extends Activity {
             titleParams.bottomMargin = dp(8);
             nodeWrapper.addView(titleBox, titleParams);
 
-            // Node Circle Button
             TextView nodeBtn = text(isCompleted ? "★" : (isCurrent ? "▶" : "🔒"), 20, COLOR_WHITE, true);
             nodeBtn.setGravity(Gravity.CENTER);
             int circleBg = isLocked ? Color.rgb(203, 213, 225) : (isCurrent ? COLOR_GREEN : COLOR_BLUE);
@@ -304,7 +295,6 @@ public class MainActivity extends Activity {
     private void showQuestion() {
         buildPage();
 
-        // Top Lesson Bar
         LinearLayout topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
@@ -327,7 +317,6 @@ public class MainActivity extends Activity {
 
         page.addView(topBar, new LinearLayout.LayoutParams(-1, -2));
 
-        // Question Prompt
         TextView qTitle = text("Traduci questa frase", 22, COLOR_TEXT, true);
         qTitle.setPadding(0, dp(24), 0, dp(16));
         page.addView(qTitle);
@@ -344,7 +333,6 @@ public class MainActivity extends Activity {
         bubbleParams.bottomMargin = dp(24);
         page.addView(bubble, bubbleParams);
 
-        // Choices
         int[] currentChoicesIdx = {promptIdx, (promptIdx + 1) % choices.length, (promptIdx + 2) % choices.length};
         for (int i = 0; i < 3; i++) {
             final int choiceNum = i;
@@ -370,7 +358,6 @@ public class MainActivity extends Activity {
             });
         }
 
-        // Bottom Action Button / Feedback
         if (selectedAnswer == -1) {
             addButton("VERIFICA", Color.rgb(229, 231, 235), Color.rgb(156, 163, 175), () -> {});
         } else {
@@ -419,7 +406,6 @@ public class MainActivity extends Activity {
             selectedAnswer = -1;
             showQuestion();
         } else {
-            // Lesson completed successfully
             SharedPreferences.Editor editor = preferences.edit();
             int xpEarned = correctAnswers * 5 + 10;
             editor.putInt("xp", preferences.getInt("xp", 0) + xpEarned);
@@ -428,9 +414,9 @@ public class MainActivity extends Activity {
             if (reviewMode) {
                 int hearts = Math.min(MAX_HEARTS, preferences.getInt("hearts", MAX_HEARTS) + 1);
                 editor.putInt("hearts", hearts);
-                Toast.getIntent("Ripasso completato! Hai recuperato un cuore ❤️");
+                Toast.makeText(this, "Ripasso completato! Hai recuperato un cuore ❤️", Toast.LENGTH_LONG).show();
             } else {
-                int completedKey = "lessons_completed_" + currentLanguageIndex;
+                String completedKey = "lessons_completed_" + currentLanguageIndex;
                 int currentCompleted = preferences.getInt(completedKey, 0);
                 if (lessonUnit >= currentCompleted) {
                     editor.putInt(completedKey, currentCompleted + 1);
@@ -547,10 +533,6 @@ public class MainActivity extends Activity {
         tv.setTextColor(color);
         tv.setTypeface(Typeface.create("sans-serif", bold ? Typeface.BOLD : Typeface.NORMAL));
         return tv;
-    }
-
-    private TextView documentText(String value, int size, int color, boolean bold) {
-        return text(value, size, color, bold);
     }
 
     private GradientDrawable roundedBox(int fillColor, int radiusDp, int strokeColor, int strokeWidthDp) {
