@@ -20,7 +20,7 @@ import java.util.Date;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
-    // Duolinguo Brand Colors
+    // Duolinguo exact UI Colors
     private static final int COLOR_TEXT = Color.rgb(45, 55, 72);
     private static final int COLOR_MUTED = Color.rgb(113, 128, 150);
     private static final int COLOR_GREEN = Color.rgb(88, 204, 2);
@@ -33,15 +33,15 @@ public class MainActivity extends Activity {
     private static final int COLOR_BORDER = Color.rgb(229, 231, 235);
     private static final int COLOR_WHITE = Color.WHITE;
 
-    private static final int MAX_HEARTS = 5;
+    private static final int MAX_HEARTS = 999; // Unlimited hearts as requested ("senza limitazioni")
     private static final int QUESTIONS_PER_UNIT = 5;
     private static final int DAILY_GOAL_XP = 50;
 
-    private final String[] languageNames = {"Inglese", "Spagnolo", "Francese", "Tedesco", "Portoghese", "Giapponese", "Cinese", "Russo"};
-    private final String[] languageFlags = {"🇬🇧", "🇪🇸", "🇫🇷", "🇩🇪", "🇵🇹", "🇯🇵", "🇨🇳", "🇷🇺"};
+    private final String[] languageNames = {"Inglese", "Spagnolo", "Francese", "Tedesco", "Portoghese", "Giapponese", "Cinese", "Russo", "Italiano"};
+    private final String[] languageFlags = {"🇬🇧", "🇪🇸", "🇫🇷", "🇩🇪", "🇵🇹", "🇯🇵", "🇨🇳", "🇷🇺", "🇮🇹"};
 
     private final String[] unitTitles = {
-        "Fondamenti 1", "Saluti", "Cibo", "Fondamenti 2", "Animali", "Famiglia", "Shopping", "Colori", "Tempo libero"
+        "Fondamenti 1", "Saluti", "Cibo", "Fondamenti 2", "Animali", "Famiglia", "Shopping", "Colori", "Tempo libero", "Viaggi", "Ristorante", "Scuola"
     };
 
     private final String[] prompts = {
@@ -84,6 +84,7 @@ public class MainActivity extends Activity {
     private int lessonUnit = 0;
     private int correctAnswers = 0;
     private boolean reviewMode = false;
+    private String currentScreen = "home"; // "home", "review", "profile", "languages"
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -100,9 +101,6 @@ public class MainActivity extends Activity {
         SharedPreferences.Editor editor = preferences.edit();
         if (!today.equals(preferences.getString("date", ""))) {
             editor.putString("date", today).putInt("today_xp", 0);
-        }
-        if (preferences.getInt("hearts", -1) == -1) {
-            editor.putInt("hearts", MAX_HEARTS);
         }
         editor.apply();
     }
@@ -125,6 +123,7 @@ public class MainActivity extends Activity {
     }
 
     private void showHome() {
+        currentScreen = "home";
         buildPage();
 
         LinearLayout topBar = new LinearLayout(this);
@@ -149,7 +148,7 @@ public class MainActivity extends Activity {
         xpView.setPadding(dp(6), 0, dp(6), 0);
         statsLayout.addView(xpView);
 
-        TextView heartsView = text("❤️ " + preferences.getInt("hearts", MAX_HEARTS), 14, COLOR_CORAL, true);
+        TextView heartsView = text("❤️ Illimitati", 14, COLOR_CORAL, true); // Unlimited hearts
         heartsView.setPadding(dp(6), 0, 0, 0);
         statsLayout.addView(heartsView);
 
@@ -214,7 +213,7 @@ public class MainActivity extends Activity {
             titleParams.bottomMargin = dp(8);
             nodeWrapper.addView(titleBox, titleParams);
 
-            TextView nodeBtn = text(isCompleted ? "★" : (isCurrent ? "▶" : "🔒"), 20, COLOR_WHITE, true);
+            TextView nodeBtn = text(isCompleted ? "★" : (isCurrent ? "▶" : "🔓"), 20, COLOR_WHITE, true);
             nodeBtn.setGravity(Gravity.CENTER);
             int circleBg = isLocked ? Color.rgb(203, 213, 225) : (isCurrent ? COLOR_GREEN : COLOR_BLUE);
             nodeBtn.setBackground(roundedBox(circleBg, 32, circleBg, 0));
@@ -223,10 +222,9 @@ public class MainActivity extends Activity {
             circleParams.gravity = Gravity.CENTER_HORIZONTAL;
             nodeWrapper.addView(nodeBtn, circleParams);
 
-            if (!isLocked) {
-                nodeBtn.setOnClickListener(v -> startLesson(unitId));
-                titleBox.setOnClickListener(v -> startLesson(unitId));
-            }
+            // Nessuna limitazione: tutte le unità sono accessibili/sbloccate
+            nodeBtn.setOnClickListener(v -> startLesson(unitId));
+            titleBox.setOnClickListener(v -> startLesson(unitId));
 
             page.addView(nodeWrapper);
         }
@@ -235,6 +233,7 @@ public class MainActivity extends Activity {
     }
 
     private void showLanguageSelector() {
+        currentScreen = "languages";
         buildPage();
         TextView title = text("I tuoi corsi di lingua", 22, COLOR_TEXT, true);
         title.setPadding(0, 0, 0, 16);
@@ -272,10 +271,6 @@ public class MainActivity extends Activity {
     }
 
     private void startLesson(int unit) {
-        if (preferences.getInt("hearts", MAX_HEARTS) <= 0) {
-            Toast.makeText(this, "Non hai cuori disponibili! Fai un ripasso per recuperarli.", Toast.LENGTH_LONG).show();
-            return;
-        }
         lessonUnit = unit;
         reviewMode = false;
         questionIndex = 0;
@@ -285,6 +280,7 @@ public class MainActivity extends Activity {
     }
 
     private void startReview() {
+        currentScreen = "review";
         reviewMode = true;
         questionIndex = 0;
         selectedAnswer = -1;
@@ -312,7 +308,7 @@ public class MainActivity extends Activity {
         pbParams.setMargins(dp(16), 0, dp(16), 0);
         topBar.addView(pb, pbParams);
 
-        TextView heartsView = text("❤️ " + preferences.getInt("hearts", MAX_HEARTS), 14, COLOR_CORAL, true);
+        TextView heartsView = text("❤️ Illimitati", 14, COLOR_CORAL, true);
         topBar.addView(heartsView);
 
         page.addView(topBar, new LinearLayout.LayoutParams(-1, -2));
@@ -390,11 +386,7 @@ public class MainActivity extends Activity {
                 page.addView(feedback, fbParams);
 
                 addButton("CONTINUA", COLOR_CORAL, COLOR_WHITE, () -> {
-                    if (!reviewMode) {
-                        int hearts = Math.max(0, preferences.getInt("hearts", MAX_HEARTS) - 1);
-                        preferences.edit().putInt("hearts", hearts).apply();
-                    }
-                    proceedLesson(false);
+                    proceedLesson(false); // Nessuna penalità o perdita di cuori
                 });
             }
         }
@@ -411,11 +403,7 @@ public class MainActivity extends Activity {
             editor.putInt("xp", preferences.getInt("xp", 0) + xpEarned);
             editor.putInt("today_xp", preferences.getInt("today_xp", 0) + xpEarned);
 
-            if (reviewMode) {
-                int hearts = Math.min(MAX_HEARTS, preferences.getInt("hearts", MAX_HEARTS) + 1);
-                editor.putInt("hearts", hearts);
-                Toast.makeText(this, "Ripasso completato! Hai recuperato un cuore ❤️", Toast.LENGTH_LONG).show();
-            } else {
+            if (!reviewMode) {
                 String completedKey = "lessons_completed_" + currentLanguageIndex;
                 int currentCompleted = preferences.getInt(completedKey, 0);
                 if (lessonUnit >= currentCompleted) {
@@ -441,15 +429,16 @@ public class MainActivity extends Activity {
     }
 
     private void showReview() {
+        currentScreen = "review";
         buildPage();
-        TextView title = text("Ripasso per cuori", 22, COLOR_TEXT, true);
+        TextView title = text("Ripasso", 22, COLOR_TEXT, true);
         title.setPadding(0, 0, 0, 12);
         page.addView(title);
 
         LinearLayout desc = new LinearLayout(this);
         desc.setPadding(dp(16), dp(16), dp(16), dp(16));
         desc.setBackground(roundedBox(COLOR_BLUE_BG, 16, COLOR_BLUE, 1));
-        desc.addView(text("Esercitati sugli argomenti passati per rigenerare i cuori persi e mantenere la tua serie attiva.", 16, COLOR_TEXT, false));
+        desc.addView(text("Esercitati liberamente senza limiti per guadagnare XP extra.", 16, COLOR_TEXT, false));
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
         params.bottomMargin = dp(24);
@@ -460,6 +449,7 @@ public class MainActivity extends Activity {
     }
 
     private void showProfile() {
+        currentScreen = "profile";
         buildPage();
         TextView title = text("Profilo utente", 22, COLOR_TEXT, true);
         title.setPadding(0, 0, 0, 16);
@@ -467,7 +457,7 @@ public class MainActivity extends Activity {
 
         addStatCard("PUNTI XP TOTALI", String.valueOf(preferences.getInt("xp", 0)), COLOR_GREEN);
         addStatCard("GIORNI DI SERIE (STREAK)", preferences.getInt("streak", 0) + " giorni", Color.rgb(255, 140, 0));
-        addStatCard("CUORI DISPONIBILI", preferences.getInt("hearts", MAX_HEARTS) + " / " + MAX_HEARTS, COLOR_CORAL);
+        addStatCard("CUORI DISPONIBILI", "Illimitati ❤️", COLOR_CORAL);
 
         addBottomNav("profile");
     }
