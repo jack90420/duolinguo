@@ -20,20 +20,19 @@ import java.util.Date;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
-    // Duolinguo exact UI Colors
-    private static final int COLOR_TEXT = Color.rgb(45, 55, 72);
-    private static final int COLOR_MUTED = Color.rgb(113, 128, 150);
-    private static final int COLOR_GREEN = Color.rgb(88, 204, 2);
-    private static final int COLOR_GREEN_DARK = Color.rgb(80, 185, 2);
-    private static final int COLOR_GREEN_BG = Color.rgb(215, 255, 203);
-    private static final int COLOR_BLUE = Color.rgb(28, 176, 246);
-    private static final int COLOR_BLUE_BG = Color.rgb(222, 245, 255);
-    private static final int COLOR_CORAL = Color.rgb(255, 75, 75);
-    private static final int COLOR_CORAL_BG = Color.rgb(255, 235, 235);
-    private static final int COLOR_BORDER = Color.rgb(229, 231, 235);
-    private static final int COLOR_WHITE = Color.WHITE;
+    // Exact Duolinguo Palette
+    private static final int DUO_GREEN = Color.rgb(88, 204, 2);
+    private static final int DUO_GREEN_DARK = Color.rgb(80, 185, 2);
+    private static final int DUO_GREEN_BG = Color.rgb(215, 255, 203);
+    private static final int DUO_BLUE = Color.rgb(28, 176, 246);
+    private static final int DUO_BLUE_BG = Color.rgb(222, 245, 255);
+    private static final int DUO_CORAL = Color.rgb(255, 75, 75);
+    private static final int DUO_CORAL_BG = Color.rgb(255, 235, 235);
+    private static final int DUO_TEXT = Color.rgb(45, 55, 72);
+    private static final int DUO_MUTED = Color.rgb(113, 128, 150);
+    private static final int DUO_BORDER = Color.rgb(229, 231, 235);
+    private static final int WHITE = Color.WHITE;
 
-    private static final int MAX_HEARTS = 999; // Unlimited hearts as requested ("senza limitazioni")
     private static final int QUESTIONS_PER_UNIT = 5;
     private static final int DAILY_GOAL_XP = 50;
 
@@ -41,7 +40,7 @@ public class MainActivity extends Activity {
     private final String[] languageFlags = {"🇬🇧", "🇪🇸", "🇫🇷", "🇩🇪", "🇵🇹", "🇯🇵", "🇨🇳", "🇷🇺", "🇮🇹"};
 
     private final String[] unitTitles = {
-        "Fondamenti 1", "Saluti", "Cibo", "Fondamenti 2", "Animali", "Famiglia", "Shopping", "Colori", "Tempo libero", "Viaggi", "Ristorante", "Scuola"
+        "Fondamenti 1", "Saluti e Presentazioni", "Cibo e Ristorante", "Fondamenti 2", "Animali", "Famiglia e Amici", "Shopping", "Colori", "Tempo Libero", "Viaggi", "Scuola", "Lavoro"
     };
 
     private final String[] prompts = {
@@ -84,13 +83,12 @@ public class MainActivity extends Activity {
     private int lessonUnit = 0;
     private int correctAnswers = 0;
     private boolean reviewMode = false;
-    private String currentScreen = "home"; // "home", "review", "profile", "languages"
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(COLOR_WHITE);
-        getWindow().setNavigationBarColor(COLOR_WHITE);
+        getWindow().setStatusBarColor(WHITE);
+        getWindow().setNavigationBarColor(WHITE);
         preferences = getSharedPreferences("duolinguo_store", MODE_PRIVATE);
         initializeProgress();
         showHome();
@@ -108,7 +106,7 @@ public class MainActivity extends Activity {
     private void buildPage() {
         LinearLayout shell = new LinearLayout(this);
         shell.setOrientation(LinearLayout.VERTICAL);
-        shell.setBackgroundColor(COLOR_WHITE);
+        shell.setBackgroundColor(WHITE);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -123,16 +121,16 @@ public class MainActivity extends Activity {
     }
 
     private void showHome() {
-        currentScreen = "home";
         buildPage();
 
+        // Top Header Bar: Language Selector & Stats (Streak, XP, Unlimited Hearts)
         LinearLayout topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView langSelector = text(languageFlags[currentLanguageIndex] + "  " + languageNames[currentLanguageIndex] + " ▾", 16, COLOR_TEXT, true);
-        langSelector.setPadding(dp(8), dp(6), dp(12), dp(6));
-        langSelector.setBackground(roundedBox(COLOR_WHITE, 16, COLOR_BORDER, 1));
+        TextView langSelector = text(languageFlags[currentLanguageIndex] + "  " + languageNames[currentLanguageIndex] + " ▾", 15, DUO_TEXT, true);
+        langSelector.setPadding(dp(10), dp(8), dp(12), dp(8));
+        langSelector.setBackground(roundedBox(WHITE, 16, DUO_BORDER, 1));
         langSelector.setOnClickListener(v -> showLanguageSelector());
         topBar.addView(langSelector);
 
@@ -148,48 +146,50 @@ public class MainActivity extends Activity {
         xpView.setPadding(dp(6), 0, dp(6), 0);
         statsLayout.addView(xpView);
 
-        TextView heartsView = text("❤️ Illimitati", 14, COLOR_CORAL, true); // Unlimited hearts
+        TextView heartsView = text("❤️ Illimitati", 14, DUO_CORAL, true);
         heartsView.setPadding(dp(6), 0, 0, 0);
         statsLayout.addView(heartsView);
 
         topBar.addView(statsLayout, new LinearLayout.LayoutParams(0, -2, 1));
         page.addView(topBar, new LinearLayout.LayoutParams(-1, -2));
 
+        // Daily Goal Widget
         LinearLayout goalCard = new LinearLayout(this);
         goalCard.setOrientation(LinearLayout.VERTICAL);
         goalCard.setPadding(dp(16), dp(14), dp(16), dp(14));
-        goalCard.setBackground(roundedBox(COLOR_BLUE_BG, 16, COLOR_BLUE, 1));
+        goalCard.setBackground(roundedBox(DUO_BLUE_BG, 16, DUO_BLUE, 1));
         LinearLayout.LayoutParams goalParams = new LinearLayout.LayoutParams(-1, -2);
         goalParams.topMargin = dp(16);
         goalParams.bottomMargin = dp(16);
 
-        TextView goalTitle = text("OBIETTIVO GIORNALIERO", 12, COLOR_BLUE, true);
+        TextView goalTitle = text("OBIETTIVO GIORNALIERO", 12, DUO_BLUE, true);
         goalCard.addView(goalTitle);
 
         int todayXp = preferences.getInt("today_xp", 0);
-        TextView goalProgressText = text(todayXp + " / " + DAILY_GOAL_XP + " XP", 16, COLOR_TEXT, true);
+        TextView goalProgressText = text(todayXp + " / " + DAILY_GOAL_XP + " XP", 16, DUO_TEXT, true);
         goalProgressText.setPadding(0, dp(4), 0, dp(8));
         goalCard.addView(goalProgressText);
 
         ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(DAILY_GOAL_XP);
         bar.setProgress(Math.min(todayXp, DAILY_GOAL_XP));
-        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(COLOR_BLUE));
-        bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(COLOR_WHITE));
+        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(DUO_BLUE));
+        bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(WHITE));
         goalCard.addView(bar, new LinearLayout.LayoutParams(-1, dp(8)));
 
         page.addView(goalCard, goalParams);
 
-        TextView pathHeader = text("PERCORSO DI APPRENDIMENTO", 14, COLOR_MUTED, true);
+        // Learning Path Header
+        TextView pathHeader = text("PERCORSO DI APPRENDIMENTO", 14, DUO_MUTED, true);
         pathHeader.setPadding(0, dp(8), 0, dp(12));
         page.addView(pathHeader);
 
+        // Path Nodes (Duolingo Style - No limitations, all units unlocked)
         int completed = preferences.getInt("lessons_completed_" + currentLanguageIndex, 0);
         for (int i = 0; i < unitTitles.length; i++) {
             final int unitId = i;
             boolean isCompleted = i < completed;
             boolean isCurrent = i == completed;
-            boolean isLocked = i > completed;
 
             LinearLayout nodeWrapper = new LinearLayout(this);
             nodeWrapper.setOrientation(LinearLayout.VERTICAL);
@@ -199,13 +199,13 @@ public class MainActivity extends Activity {
             LinearLayout titleBox = new LinearLayout(this);
             titleBox.setOrientation(LinearLayout.VERTICAL);
             titleBox.setPadding(dp(16), dp(12), dp(16), dp(12));
-            int boxBg = isCurrent ? COLOR_GREEN : (isCompleted ? Color.rgb(240, 243, 246) : Color.rgb(248, 250, 252));
-            titleBox.setBackground(roundedBox(boxBg, 16, isCurrent ? COLOR_GREEN_DARK : COLOR_BORDER, 1));
+            int boxBg = isCurrent ? DUO_GREEN : (isCompleted ? Color.rgb(240, 243, 246) : Color.rgb(248, 250, 252));
+            titleBox.setBackground(roundedBox(boxBg, 16, isCurrent ? DUO_GREEN_DARK : DUO_BORDER, 1));
 
-            TextView unitNum = text("UNITÀ " + (i + 1), 11, isCurrent ? COLOR_WHITE : COLOR_MUTED, true);
+            TextView unitNum = text("UNITÀ " + (i + 1), 11, isCurrent ? WHITE : DUO_MUTED, true);
             titleBox.addView(unitNum);
 
-            TextView unitName = text(unitTitles[i], 16, isCurrent ? COLOR_WHITE : COLOR_TEXT, true);
+            TextView unitName = text(unitTitles[i], 16, isCurrent ? WHITE : DUO_TEXT, true);
             unitName.setPadding(0, dp(2), 0, 0);
             titleBox.addView(unitName);
 
@@ -213,16 +213,16 @@ public class MainActivity extends Activity {
             titleParams.bottomMargin = dp(8);
             nodeWrapper.addView(titleBox, titleParams);
 
-            TextView nodeBtn = text(isCompleted ? "★" : (isCurrent ? "▶" : "🔓"), 20, COLOR_WHITE, true);
+            TextView nodeBtn = text(isCompleted ? "★" : (isCurrent ? "▶" : "🔓"), 20, WHITE, true);
             nodeBtn.setGravity(Gravity.CENTER);
-            int circleBg = isLocked ? Color.rgb(203, 213, 225) : (isCurrent ? COLOR_GREEN : COLOR_BLUE);
+            int circleBg = isCurrent ? DUO_GREEN : DUO_BLUE;
             nodeBtn.setBackground(roundedBox(circleBg, 32, circleBg, 0));
 
             LinearLayout.LayoutParams circleParams = new LinearLayout.LayoutParams(dp(56), dp(56));
             circleParams.gravity = Gravity.CENTER_HORIZONTAL;
             nodeWrapper.addView(nodeBtn, circleParams);
 
-            // Nessuna limitazione: tutte le unità sono accessibili/sbloccate
+            // Click to start lesson (fully unlocked, no locks)
             nodeBtn.setOnClickListener(v -> startLesson(unitId));
             titleBox.setOnClickListener(v -> startLesson(unitId));
 
@@ -233,9 +233,8 @@ public class MainActivity extends Activity {
     }
 
     private void showLanguageSelector() {
-        currentScreen = "languages";
         buildPage();
-        TextView title = text("I tuoi corsi di lingua", 22, COLOR_TEXT, true);
+        TextView title = text("Seleziona la lingua", 22, DUO_TEXT, true);
         title.setPadding(0, 0, 0, 16);
         page.addView(title);
 
@@ -247,13 +246,13 @@ public class MainActivity extends Activity {
             langRow.setPadding(dp(16), dp(16), dp(16), dp(16));
 
             boolean active = (i == currentLanguageIndex);
-            langRow.setBackground(roundedBox(active ? COLOR_GREEN_BG : Color.rgb(248, 250, 252), 16, active ? COLOR_GREEN : COLOR_BORDER, active ? 2 : 1));
+            langRow.setBackground(roundedBox(active ? DUO_GREEN_BG : Color.rgb(248, 250, 252), 16, active ? DUO_GREEN : DUO_BORDER, active ? 2 : 1));
 
-            TextView flagName = text(languageFlags[i] + "   " + languageNames[i], 18, COLOR_TEXT, true);
+            TextView flagName = text(languageFlags[i] + "   " + languageNames[i], 18, DUO_TEXT, true);
             langRow.addView(flagName, new LinearLayout.LayoutParams(0, -2, 1));
 
             if (active) {
-                TextView activeBadge = text("In corso", 14, COLOR_GREEN_DARK, true);
+                TextView activeBadge = text("Attiva", 14, DUO_GREEN_DARK, true);
                 langRow.addView(activeBadge);
             }
 
@@ -267,7 +266,7 @@ public class MainActivity extends Activity {
             });
         }
 
-        addButton("Torna al percorso", COLOR_BLUE, COLOR_WHITE, this::showHome);
+        addButton("Torna al percorso", DUO_BLUE, WHITE, this::showHome);
     }
 
     private void startLesson(int unit) {
@@ -280,7 +279,6 @@ public class MainActivity extends Activity {
     }
 
     private void startReview() {
-        currentScreen = "review";
         reviewMode = true;
         questionIndex = 0;
         selectedAnswer = -1;
@@ -295,34 +293,34 @@ public class MainActivity extends Activity {
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView closeBtn = text("✕", 20, COLOR_MUTED, true);
+        TextView closeBtn = text("✕", 20, DUO_MUTED, true);
         closeBtn.setOnClickListener(v -> showHome());
         topBar.addView(closeBtn);
 
         ProgressBar pb = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         pb.setMax(QUESTIONS_PER_UNIT);
         pb.setProgress(questionIndex + 1);
-        pb.setProgressTintList(android.content.res.ColorStateList.valueOf(COLOR_GREEN));
-        pb.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(COLOR_BORDER));
+        pb.setProgressTintList(android.content.res.ColorStateList.valueOf(DUO_GREEN));
+        pb.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(DUO_BORDER));
         LinearLayout.LayoutParams pbParams = new LinearLayout.LayoutParams(0, dp(12), 1);
         pbParams.setMargins(dp(16), 0, dp(16), 0);
         topBar.addView(pb, pbParams);
 
-        TextView heartsView = text("❤️ Illimitati", 14, COLOR_CORAL, true);
+        TextView heartsView = text("❤️ Illimitati", 14, DUO_CORAL, true);
         topBar.addView(heartsView);
 
         page.addView(topBar, new LinearLayout.LayoutParams(-1, -2));
 
-        TextView qTitle = text("Traduci questa frase", 22, COLOR_TEXT, true);
+        TextView qTitle = text("Traduci questa frase", 22, DUO_TEXT, true);
         qTitle.setPadding(0, dp(24), 0, dp(16));
         page.addView(qTitle);
 
         LinearLayout bubble = new LinearLayout(this);
         bubble.setPadding(dp(16), dp(16), dp(16), dp(16));
-        bubble.setBackground(roundedBox(Color.rgb(247, 250, 252), 16, COLOR_BORDER, 1));
+        bubble.setBackground(roundedBox(Color.rgb(247, 250, 252), 16, DUO_BORDER, 1));
 
         int promptIdx = (lessonUnit * QUESTIONS_PER_UNIT + questionIndex) % prompts.length;
-        TextView promptText = text(prompts[promptIdx], 20, COLOR_TEXT, true);
+        TextView promptText = text(prompts[promptIdx], 20, DUO_TEXT, true);
         bubble.addView(promptText);
 
         LinearLayout.LayoutParams bubbleParams = new LinearLayout.LayoutParams(-1, -2);
@@ -334,12 +332,12 @@ public class MainActivity extends Activity {
             final int choiceNum = i;
             String choiceStr = choices[currentChoicesIdx[0]][i];
 
-            TextView choiceBox = text(choiceStr, 16, COLOR_TEXT, true);
+            TextView choiceBox = text(choiceStr, 16, DUO_TEXT, true);
             choiceBox.setPadding(dp(16), dp(16), dp(16), dp(16));
 
             boolean isSelected = (selectedAnswer == i);
-            int bg = isSelected ? COLOR_BLUE_BG : COLOR_WHITE;
-            int border = isSelected ? COLOR_BLUE : COLOR_BORDER;
+            int bg = isSelected ? DUO_BLUE_BG : WHITE;
+            int border = isSelected ? DUO_BLUE : DUO_BORDER;
             choiceBox.setBackground(roundedBox(bg, 16, border, 2));
 
             LinearLayout.LayoutParams choiceParams = new LinearLayout.LayoutParams(-1, -2);
@@ -362,14 +360,14 @@ public class MainActivity extends Activity {
                 LinearLayout feedback = new LinearLayout(this);
                 feedback.setOrientation(LinearLayout.VERTICAL);
                 feedback.setPadding(dp(16), dp(14), dp(16), dp(14));
-                feedback.setBackground(roundedBox(COLOR_GREEN_BG, 16, COLOR_GREEN, 1));
-                feedback.addView(text("Ottimo lavoro!", 18, COLOR_GREEN_DARK, true));
+                feedback.setBackground(roundedBox(COLOR_GREEN_BG_VAL(), 16, DUO_GREEN, 1));
+                feedback.addView(text("Ottimo lavoro!", 18, DUO_GREEN_DARK, true));
 
                 LinearLayout.LayoutParams fbParams = new LinearLayout.LayoutParams(-1, -2);
                 fbParams.bottomMargin = dp(12);
                 page.addView(feedback, fbParams);
 
-                addButton("CONTINUA", COLOR_GREEN, COLOR_WHITE, () -> {
+                addButton("CONTINUA", DUO_GREEN, WHITE, () -> {
                     correctAnswers++;
                     proceedLesson(true);
                 });
@@ -377,20 +375,22 @@ public class MainActivity extends Activity {
                 LinearLayout feedback = new LinearLayout(this);
                 feedback.setOrientation(LinearLayout.VERTICAL);
                 feedback.setPadding(dp(16), dp(14), dp(16), dp(14));
-                feedback.setBackground(roundedBox(COLOR_CORAL_BG, 16, COLOR_CORAL, 1));
-                feedback.addView(text("Risposta errata", 18, COLOR_CORAL, true));
-                feedback.addView(text("La risposta corretta è: " + choices[currentChoicesIdx[0]][answers[promptIdx]], 14, COLOR_TEXT, false));
+                feedback.setBackground(roundedBox(DUO_CORAL_BG, 16, DUO_CORAL, 1));
+                feedback.addView(text("Risposta errata", 18, DUO_CORAL, true));
+                feedback.addView(text("La risposta corretta è: " + choices[currentChoicesIdx[0]][answers[promptIdx]], 14, DUO_TEXT, false));
 
                 LinearLayout.LayoutParams fbParams = new LinearLayout.LayoutParams(-1, -2);
                 fbParams.bottomMargin = dp(12);
                 page.addView(feedback, fbParams);
 
-                addButton("CONTINUA", COLOR_CORAL, COLOR_WHITE, () -> {
-                    proceedLesson(false); // Nessuna penalità o perdita di cuori
+                addButton("CONTINUA", DUO_CORAL, WHITE, () -> {
+                    proceedLesson(false);
                 });
             }
         }
     }
+
+    private int COLOR_GREEN_BG_VAL() { return DUO_GREEN_BG; }
 
     private void proceedLesson(boolean correct) {
         if (questionIndex < QUESTIONS_PER_UNIT - 1) {
@@ -429,35 +429,33 @@ public class MainActivity extends Activity {
     }
 
     private void showReview() {
-        currentScreen = "review";
         buildPage();
-        TextView title = text("Ripasso", 22, COLOR_TEXT, true);
+        TextView title = text("Ripasso", 22, DUO_TEXT, true);
         title.setPadding(0, 0, 0, 12);
         page.addView(title);
 
         LinearLayout desc = new LinearLayout(this);
         desc.setPadding(dp(16), dp(16), dp(16), dp(16));
-        desc.setBackground(roundedBox(COLOR_BLUE_BG, 16, COLOR_BLUE, 1));
-        desc.addView(text("Esercitati liberamente senza limiti per guadagnare XP extra.", 16, COLOR_TEXT, false));
+        desc.setBackground(roundedBox(DUO_BLUE_BG, 16, DUO_BLUE, 1));
+        desc.addView(text("Esercitati liberamente senza limiti per guadagnare XP extra.", 16, DUO_TEXT, false));
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
         params.bottomMargin = dp(24);
         page.addView(desc, params);
 
-        addButton("INIZIA RIPASSO", COLOR_BLUE, COLOR_WHITE, this::startReview);
+        addButton("INIZIA RIPASSO", DUO_BLUE, WHITE, this::startReview);
         addBottomNav("review");
     }
 
     private void showProfile() {
-        currentScreen = "profile";
         buildPage();
-        TextView title = text("Profilo utente", 22, COLOR_TEXT, true);
+        TextView title = text("Profilo utente", 22, DUO_TEXT, true);
         title.setPadding(0, 0, 0, 16);
         page.addView(title);
 
-        addStatCard("PUNTI XP TOTALI", String.valueOf(preferences.getInt("xp", 0)), COLOR_GREEN);
+        addStatCard("PUNTI XP TOTALI", String.valueOf(preferences.getInt("xp", 0)), DUO_GREEN);
         addStatCard("GIORNI DI SERIE (STREAK)", preferences.getInt("streak", 0) + " giorni", Color.rgb(255, 140, 0));
-        addStatCard("CUORI DISPONIBILI", "Illimitati ❤️", COLOR_CORAL);
+        addStatCard("CUORI DISPONIBILI", "Illimitati ❤️", DUO_CORAL);
 
         addBottomNav("profile");
     }
@@ -466,9 +464,9 @@ public class MainActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(16), dp(14), dp(16), dp(14));
-        card.setBackground(roundedBox(Color.rgb(248, 250, 252), 16, COLOR_BORDER, 1));
+        card.setBackground(roundedBox(Color.rgb(248, 250, 252), 16, DUO_BORDER, 1));
 
-        TextView lbl = text(label, 12, COLOR_MUTED, true);
+        TextView lbl = text(label, 12, DUO_MUTED, true);
         card.addView(lbl);
 
         TextView val = text(value, 24, accentColor, true);
@@ -484,7 +482,7 @@ public class MainActivity extends Activity {
         LinearLayout nav = new LinearLayout(this);
         nav.setOrientation(LinearLayout.HORIZONTAL);
         nav.setGravity(Gravity.CENTER);
-        nav.setBackgroundColor(COLOR_WHITE);
+        nav.setBackgroundColor(WHITE);
         nav.setPadding(dp(8), dp(8), dp(8), dp(8));
 
         String[] labels = {"🏠 Percorso", "💡 Ripasso", "👤 Profilo"};
@@ -492,7 +490,7 @@ public class MainActivity extends Activity {
 
         for (int i = 0; i < labels.length; i++) {
             final String key = keys[i];
-            TextView item = text(labels[i], 14, selected.equals(key) ? COLOR_GREEN : COLOR_MUTED, selected.equals(key));
+            TextView item = text(labels[i], 14, selected.equals(key) ? DUO_GREEN : DUO_MUTED, selected.equals(key));
             item.setGravity(Gravity.CENTER);
             nav.addView(item, new LinearLayout.LayoutParams(0, dp(48), 1));
             item.setOnClickListener(v -> {
