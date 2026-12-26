@@ -34,23 +34,22 @@ public class MainActivity extends Activity {
     private static final int WHITE = Color.WHITE;
 
     private static final int DAILY_GOAL_XP = 50;
+    private static final int QUESTIONS_PER_UNIT = 5;
 
-    // Courses inspired by duolingo-clone schema (Spanish, French, Italian, German, etc.)
     private final String[] courses = {"Spanish (Español)", "French (Français)", "Italian (Italiano)", "German (Deutsch)"};
     private final String[] courseFlags = {"🇪🇸", "🇫🇷", "🇮🇹", "🇩🇪"};
 
-    // Units exactly matching duolingo-clone seeding structure
-    private final String[] unitTitles = {"Unit 1: Basics", "Unit 2: Intermediate", "Unit 3: Advanced Conversation"};
+    private final String[] unitTitles = {
+        "Unit 1: Basics", "Unit 2: Intermediate", "Unit 3: Advanced Conversation"
+    };
     private final String[] unitDescriptions = {
         "Learn the basics of the language with nouns and verbs",
         "Master intermediate phrases and everyday sentences",
         "Explore advanced vocabulary and conversational grammar"
     };
 
-    // Lessons per unit
     private final String[] lessonTitles = {"Nouns", "Verbs", "Adjectives", "Phrases", "Sentences"};
 
-    // Challenges extracted directly from duolingo-clone production seed data
     private final String[] questions = {
         "Which one of this is \"the man\"?",
         "Which one of this is \"the woman\"?",
@@ -73,7 +72,7 @@ public class MainActivity extends Activity {
         {"la mujer", "el zombie", "el chico"}
     };
 
-    private final int[] correctAnswers = {0, 0, 2, 1, 2, 0, 0, 1};
+    private final int[] answers = {0, 0, 2, 1, 2, 0, 0, 1};
 
     private SharedPreferences preferences;
     private LinearLayout page;
@@ -83,11 +82,7 @@ public class MainActivity extends Activity {
     private int challengeIndex = 0;
     private int selectedOption = -1;
     private int correctCount = 0;
-    private boolean inLesson = false;
-    private boolean inShop = false;
-    private boolean inLeaderboard = false;
-    private boolean inQuests = false;
-    private boolean inCourses = false;
+    private boolean reviewMode = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -126,14 +121,8 @@ public class MainActivity extends Activity {
     }
 
     private void showHome() {
-        inLesson = false;
-        inShop = false;
-        inLeaderboard = false;
-        inQuests = false;
-        inCourses = false;
         buildPage();
 
-        // Top Header Bar: Course Selector & Stats (Streak, XP, Unlimited Hearts)
         LinearLayout topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
@@ -163,7 +152,6 @@ public class MainActivity extends Activity {
         topBar.addView(statsLayout, new LinearLayout.LayoutParams(0, -2, 1));
         page.addView(topBar, new LinearLayout.LayoutParams(-1, -2));
 
-        // Daily Goal Widget
         LinearLayout goalCard = new LinearLayout(this);
         goalCard.setOrientation(LinearLayout.VERTICAL);
         goalCard.setPadding(dp(16), dp(14), dp(16), dp(14));
@@ -189,12 +177,10 @@ public class MainActivity extends Activity {
 
         page.addView(goalCard, goalParams);
 
-        // Learning Path Header
         TextView pathHeader = text("PERCORSO DI APPRENDIMENTO (UNITÀ & LEZIONI)", 14, DUO_MUTED, true);
         pathHeader.setPadding(0, dp(8), 0, dp(12));
         page.addView(pathHeader);
 
-        // Render Units and Lessons matching duolingo-clone database schema
         for (int u = 0; u < unitTitles.length; u++) {
             final int unitIdx = u;
 
@@ -212,7 +198,6 @@ public class MainActivity extends Activity {
             unitDescView.setPadding(0, dp(2), 0, dp(10));
             unitBox.addView(unitDescView);
 
-            // Lessons in unit
             for (int l = 0; l < lessonTitles.length; l++) {
                 final int lessonIdx = l;
                 LinearLayout lessonRow = new LinearLayout(this);
@@ -241,7 +226,6 @@ public class MainActivity extends Activity {
     }
 
     private void showCoursesPage() {
-        inCourses = true;
         buildPage();
         TextView title = text("Seleziona Corso", 22, DUO_TEXT, true);
         title.setPadding(0, 0, 0, 16);
@@ -278,13 +262,11 @@ public class MainActivity extends Activity {
     }
 
     private void showShop() {
-        inShop = true;
         buildPage();
         TextView title = text("Negozio", 22, DUO_TEXT, true);
         title.setPadding(0, 0, 0, 16);
         page.addView(title);
 
-        // Shop items matching duolingo-clone shop page
         addShopItem("❤️ Ricarica Cuori", "Ripristina subito i tuoi cuori al massimo.", "GRATIS");
         addShopItem("⚡ Cuori Illimitati (PRO)", "Gioca senza mai perdere cuori come su duolingo-clone.", "ATTIVO");
 
@@ -316,13 +298,11 @@ public class MainActivity extends Activity {
     }
 
     private void showLeaderboard() {
-        inLeaderboard = true;
         buildPage();
         TextView title = text("Classifica Community", 22, DUO_TEXT, true);
         title.setPadding(0, 0, 0, 16);
         page.addView(title);
 
-        // Top learners matching duolingo-clone leaderboard query
         String[] users = {"Sanidhya Verma", "Maria Rossi", "Jack (Tu)", "Giovanni Bianchi", "Sofia Romano"};
         int[] pts = {1420, 1280, preferences.getInt("xp", 350), 950, 820};
 
@@ -352,7 +332,6 @@ public class MainActivity extends Activity {
     }
 
     private void showQuests() {
-        inQuests = true;
         buildPage();
         TextView title = text("Missioni e Obiettivi", 22, DUO_TEXT, true);
         title.setPadding(0, 0, 0, 16);
@@ -395,7 +374,6 @@ public class MainActivity extends Activity {
     private void startLesson(int unit, int lesson) {
         currentUnitIndex = unit;
         currentLessonIndex = lesson;
-        inLesson = true;
         challengeIndex = 0;
         selectedOption = -1;
         correctCount = 0;
@@ -469,7 +447,7 @@ public class MainActivity extends Activity {
         if (selectedOption == -1) {
             addButton("VERIFICA", Color.rgb(229, 231, 235), Color.rgb(156, 163, 175), () -> {});
         } else {
-            boolean correct = (selectedOption == correctAnswers[qIdx]);
+            boolean correct = (selectedOption == answers[qIdx]);
             if (correct) {
                 LinearLayout feedback = new LinearLayout(this);
                 feedback.setOrientation(LinearLayout.VERTICAL);
@@ -491,7 +469,7 @@ public class MainActivity extends Activity {
                 feedback.setPadding(dp(16), dp(14), dp(16), dp(14));
                 feedback.setBackground(roundedBox(DUO_CORAL_BG, 16, DUO_CORAL, 1));
                 feedback.addView(text("Risposta errata", 18, DUO_CORAL, true));
-                feedback.addView(text("La risposta corretta è: " + currentOpts[correctAnswers[qIdx]], 14, DUO_TEXT, false));
+                feedback.addView(text("La risposta corretta è: " + currentOpts[answers[qIdx]], 14, DUO_TEXT, false));
 
                 LinearLayout.LayoutParams fbParams = new LinearLayout.LayoutParams(-1, -2);
                 fbParams.bottomMargin = dp(12);
@@ -512,12 +490,6 @@ public class MainActivity extends Activity {
             int xpEarned = correctCount * 10 + 20;
             editor.putInt("xp", preferences.getInt("xp", 0) + xpEarned);
             editor.putInt("today_xp", preferences.getInt("today_xp", 0) + xpEarned);
-
-            String completedKey = "lessons_completed_" + currentCourseIndex + "_" + currentUnitIndex;
-            int currentCompleted = preferences.getInt(completedKey, 0);
-            if (currentLessonIndex >= currentCompleted) {
-                editor.putInt(completedKey, currentCompleted + 1);
-            }
             editor.apply();
 
             Toast.makeText(this, "Lezione completata! +" + xpEarned + " XP 🎉", Toast.LENGTH_LONG).show();
