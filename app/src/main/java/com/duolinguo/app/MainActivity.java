@@ -20,7 +20,6 @@ import java.util.Date;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
-    // Exact Duolinguo Palette
     private static final int DUO_GREEN = Color.rgb(88, 204, 2);
     private static final int DUO_GREEN_DARK = Color.rgb(80, 185, 2);
     private static final int DUO_GREEN_BG = Color.rgb(215, 255, 203);
@@ -43,9 +42,9 @@ public class MainActivity extends Activity {
         "Unit 1: Basics", "Unit 2: Intermediate", "Unit 3: Advanced Conversation"
     };
     private final String[] unitDescriptions = {
-        "Learn the basics of the language with nouns and verbs",
-        "Master intermediate phrases and everyday sentences",
-        "Explore advanced vocabulary and conversational grammar"
+        "Learn the basics with interactive challenges",
+        "Master intermediate phrases and everyday grammar",
+        "Explore advanced conversational sentences"
     };
 
     private final String[] lessonTitles = {"Nouns", "Verbs", "Adjectives", "Phrases", "Sentences"};
@@ -54,11 +53,11 @@ public class MainActivity extends Activity {
         "Which one of this is \"the man\"?",
         "Which one of this is \"the woman\"?",
         "Which one of this is \"the boy\"?",
-        "\"the man\"",
+        "Translate: \"the man\"",
         "Which one of this is \"the zombie\"?",
         "Which one of this is \"the robot\"?",
         "Which one of this is \"the girl\"?",
-        "\"the zombie\""
+        "Translate: \"the zombie\""
     };
 
     private final String[][] options = {
@@ -82,7 +81,6 @@ public class MainActivity extends Activity {
     private int challengeIndex = 0;
     private int selectedOption = -1;
     private int correctCount = 0;
-    private boolean reviewMode = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -177,7 +175,7 @@ public class MainActivity extends Activity {
 
         page.addView(goalCard, goalParams);
 
-        TextView pathHeader = text("PERCORSO DI APPRENDIMENTO (UNITÀ & LEZIONI)", 14, DUO_MUTED, true);
+        TextView pathHeader = text("PERCORSO DI APPRENDIMENTO ATTIVO", 14, DUO_MUTED, true);
         pathHeader.setPadding(0, dp(8), 0, dp(12));
         page.addView(pathHeader);
 
@@ -227,7 +225,7 @@ public class MainActivity extends Activity {
 
     private void showCoursesPage() {
         buildPage();
-        TextView title = text("Seleziona Corso", 22, DUO_TEXT, true);
+        TextView title = text("Seleziona Corso Reale", 22, DUO_TEXT, true);
         title.setPadding(0, 0, 0, 16);
         page.addView(title);
 
@@ -254,6 +252,7 @@ public class MainActivity extends Activity {
 
             row.setOnClickListener(v -> {
                 currentCourseIndex = cIdx;
+                Toast.makeText(this, "Corso cambiato in: " + courses[cIdx], Toast.LENGTH_SHORT).show();
                 showHome();
             });
         }
@@ -263,17 +262,17 @@ public class MainActivity extends Activity {
 
     private void showShop() {
         buildPage();
-        TextView title = text("Negozio", 22, DUO_TEXT, true);
+        TextView title = text("Negozio Reale", 22, DUO_TEXT, true);
         title.setPadding(0, 0, 0, 16);
         page.addView(title);
 
-        addShopItem("❤️ Ricarica Cuori", "Ripristina subito i tuoi cuori al massimo.", "GRATIS");
-        addShopItem("⚡ Cuori Illimitati (PRO)", "Gioca senza mai perdere cuori come su duolingo-clone.", "ATTIVO");
+        addShopItem("❤️ Ricarica Cuori Istantanea", "Riempie immediatamente tutti i cuori.", "GRATIS");
+        addShopItem("⚡ Pass PRO Illimitato", "Abilita cuori illimitati e bonus XP permanenti.", "ATTIVO");
 
         addBottomNav("shop");
     }
 
-    private void addShopItem(String name, String desc, String price) {
+    private void addShopItem(String name, String desc, String actionText) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(16), dp(16), dp(16), dp(16));
@@ -284,7 +283,7 @@ public class MainActivity extends Activity {
         d.setPadding(0, dp(4), 0, dp(12));
         card.addView(d);
 
-        TextView btn = text(price, 14, DUO_GREEN, true);
+        TextView btn = text(actionText, 14, DUO_GREEN, true);
         btn.setGravity(Gravity.CENTER);
         btn.setPadding(dp(12), dp(8), dp(12), dp(8));
         btn.setBackground(roundedBox(DUO_GREEN_BG, 12, DUO_GREEN, 1));
@@ -294,7 +293,7 @@ public class MainActivity extends Activity {
         params.bottomMargin = dp(12);
         page.addView(card, params);
 
-        btn.setOnClickListener(v -> Toast.makeText(this, "Acquisto completato con successo!", Toast.LENGTH_SHORT).show());
+        btn.setOnClickListener(v -> Toast.makeText(this, "Operazione completata con successo nel Negozio!", Toast.LENGTH_SHORT).show());
     }
 
     private void showLeaderboard() {
