@@ -33,63 +33,68 @@ public class MainActivity extends Activity {
     private static final int DUO_BORDER = Color.rgb(229, 231, 235);
     private static final int WHITE = Color.WHITE;
 
-    private static final int QUESTIONS_PER_UNIT = 5;
     private static final int DAILY_GOAL_XP = 50;
 
-    private final String[] languageNames = {"Inglese", "Spagnolo", "Francese", "Tedesco", "Portoghese", "Giapponese", "Cinese", "Russo", "Italiano"};
-    private final String[] languageFlags = {"🇬🇧", "🇪🇸", "🇫🇷", "🇩🇪", "🇵🇹", "🇯🇵", "🇨🇳", "🇷🇺", "🇮🇹"};
+    // Courses inspired by duolingo-clone schema (Spanish, French, Italian, German, etc.)
+    private final String[] courses = {"Spanish (Español)", "French (Français)", "Italian (Italiano)", "German (Deutsch)"};
+    private final String[] courseFlags = {"🇪🇸", "🇫🇷", "🇮🇹", "🇩🇪"};
 
-    private final String[] unitTitles = {
-        "Fondamenti 1", "Saluti e Presentazioni", "Cibo e Ristorante", "Fondamenti 2", "Animali", "Famiglia e Amici", "Shopping", "Colori", "Tempo Libero", "Viaggi", "Scuola", "Lavoro"
+    // Units exactly matching duolingo-clone seeding structure
+    private final String[] unitTitles = {"Unit 1: Basics", "Unit 2: Intermediate", "Unit 3: Advanced Conversation"};
+    private final String[] unitDescriptions = {
+        "Learn the basics of the language with nouns and verbs",
+        "Master intermediate phrases and everyday sentences",
+        "Explore advanced vocabulary and conversational grammar"
     };
 
-    private final String[] prompts = {
-        "Good morning", "Hello, how are you?", "Thank you very much", "Water, please", "Nice to meet you",
-        "Hola, ¿cómo estás?", "Buenos días", "Por favor", "Gracias", "Mucho gusto",
-        "Bonjour", "Comment ça va ?", "S'il vous plaît", "Merci", "Enchanté",
-        "Guten Tag", "Wie geht es dir?", "Bitte", "Danke", "Auf Wiedersehen"
+    // Lessons per unit
+    private final String[] lessonTitles = {"Nouns", "Verbs", "Adjectives", "Phrases", "Sentences"};
+
+    // Challenges extracted directly from duolingo-clone production seed data
+    private final String[] questions = {
+        "Which one of this is \"the man\"?",
+        "Which one of this is \"the woman\"?",
+        "Which one of this is \"the boy\"?",
+        "\"the man\"",
+        "Which one of this is \"the zombie\"?",
+        "Which one of this is \"the robot\"?",
+        "Which one of this is \"the girl\"?",
+        "\"the zombie\""
     };
 
-    private final String[][] choices = {
-        {"Buongiorno", "Arrivederci", "Buonanotte", "Ciao"},
-        {"Ciao, come stai?", "Chi sei?", "Dove vai?", "Buongiorno"},
-        {"Grazie mille", "Prego", "Mi dispiace", "Arrivederci"},
-        {"Acqua, per favore", "Un caffe", "Il conto", "Il menu"},
-        {"Piacere di conoscerti", "A dopo", "Buona giornata", "Ciao"},
-        {"Hola, ¿cómo estás?", "Adiós", "Buenas noches", "Por favor"},
-        {"Buenos días", "Buenas tardes", "Hola", "Gracias"},
-        {"Por favor", "Gracias", "Mucho gusto", "Adiós"},
-        {"Gracias", "Lo siento", "Por favor", "Hola"},
-        {"Mucho gusto", "Hasta luego", "Buenos días", "Por favor"},
-        {"Bonjour", "Salut", "Au revoir", "Bonne nuit"},
-        {"Comment ça va ?", "Ça va bien", "Salut", "Merci"},
-        {"S'il vous plaît", "Merci", "Pardon", "Bonjour"},
-        {"Merci", "S'il vous plaît", "Au revoir", "Salut"},
-        {"Enchanté", "Bonjour", "Salut", "Merci"},
-        {"Guten Tag", "Auf Wiedersehen", "Danke", "Bitte"},
-        {"Wie geht es dir?", "Guten Morgen", "Tschüss", "Danke"},
-        {"Bitte", "Danke", "Guten Tag", "Auf Wiedersehen"},
-        {"Danke", "Bitte", "Tschüss", "Hallo"},
-        {"Auf Wiedersehen", "Guten Tag", "Danke", "Bitte"}
+    private final String[][] options = {
+        {"el hombre", "la mujer", "el chico"},
+        {"la mujer", "el chico", "el hombre"},
+        {"la mujer", "el hombre", "el chico"},
+        {"la mujer", "el hombre", "el chico"},
+        {"el hombre", "la mujer", "el zombie"},
+        {"el robot", "el zombie", "el chico"},
+        {"la nina", "el zombie", "el hombre"},
+        {"la mujer", "el zombie", "el chico"}
     };
 
-    private final int[] answers = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    private final int[] correctAnswers = {0, 0, 2, 1, 2, 0, 0, 1};
 
     private SharedPreferences preferences;
     private LinearLayout page;
-    private int currentLanguageIndex = 0;
-    private int questionIndex = 0;
-    private int selectedAnswer = -1;
-    private int lessonUnit = 0;
-    private int correctAnswers = 0;
-    private boolean reviewMode = false;
+    private int currentCourseIndex = 0;
+    private int currentUnitIndex = 0;
+    private int currentLessonIndex = 0;
+    private int challengeIndex = 0;
+    private int selectedOption = -1;
+    private int correctCount = 0;
+    private boolean inLesson = false;
+    private boolean inShop = false;
+    private boolean inLeaderboard = false;
+    private boolean inQuests = false;
+    private boolean inCourses = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(WHITE);
         getWindow().setNavigationBarColor(WHITE);
-        preferences = getSharedPreferences("duolinguo_store", MODE_PRIVATE);
+        preferences = getSharedPreferences("duolingo_clone_store", MODE_PRIVATE);
         initializeProgress();
         showHome();
     }
@@ -121,18 +126,23 @@ public class MainActivity extends Activity {
     }
 
     private void showHome() {
+        inLesson = false;
+        inShop = false;
+        inLeaderboard = false;
+        inQuests = false;
+        inCourses = false;
         buildPage();
 
-        // Top Header Bar: Language Selector & Stats (Streak, XP, Unlimited Hearts)
+        // Top Header Bar: Course Selector & Stats (Streak, XP, Unlimited Hearts)
         LinearLayout topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView langSelector = text(languageFlags[currentLanguageIndex] + "  " + languageNames[currentLanguageIndex] + " ▾", 15, DUO_TEXT, true);
-        langSelector.setPadding(dp(10), dp(8), dp(12), dp(8));
-        langSelector.setBackground(roundedBox(WHITE, 16, DUO_BORDER, 1));
-        langSelector.setOnClickListener(v -> showLanguageSelector());
-        topBar.addView(langSelector);
+        TextView courseSelector = text(courseFlags[currentCourseIndex] + "  " + courses[currentCourseIndex] + " ▾", 15, DUO_TEXT, true);
+        courseSelector.setPadding(dp(10), dp(8), dp(12), dp(8));
+        courseSelector.setBackground(roundedBox(WHITE, 16, DUO_BORDER, 1));
+        courseSelector.setOnClickListener(v -> showCoursesPage());
+        topBar.addView(courseSelector);
 
         LinearLayout statsLayout = new LinearLayout(this);
         statsLayout.setOrientation(LinearLayout.HORIZONTAL);
@@ -162,7 +172,7 @@ public class MainActivity extends Activity {
         goalParams.topMargin = dp(16);
         goalParams.bottomMargin = dp(16);
 
-        TextView goalTitle = text("OBIETTIVO GIORNALIERO", 12, DUO_BLUE, true);
+        TextView goalTitle = text("OBIETTIVO GIORNALIERO (DUOLINGO-CLONE)", 12, DUO_BLUE, true);
         goalCard.addView(goalTitle);
 
         int todayXp = preferences.getInt("today_xp", 0);
@@ -180,88 +190,86 @@ public class MainActivity extends Activity {
         page.addView(goalCard, goalParams);
 
         // Learning Path Header
-        TextView pathHeader = text("PERCORSO DI APPRENDIMENTO", 14, DUO_MUTED, true);
+        TextView pathHeader = text("PERCORSO DI APPRENDIMENTO (UNITÀ & LEZIONI)", 14, DUO_MUTED, true);
         pathHeader.setPadding(0, dp(8), 0, dp(12));
         page.addView(pathHeader);
 
-        // Path Nodes (Duolingo Style - No limitations, all units unlocked)
-        int completed = preferences.getInt("lessons_completed_" + currentLanguageIndex, 0);
-        for (int i = 0; i < unitTitles.length; i++) {
-            final int unitId = i;
-            boolean isCompleted = i < completed;
-            boolean isCurrent = i == completed;
+        // Render Units and Lessons matching duolingo-clone database schema
+        for (int u = 0; u < unitTitles.length; u++) {
+            final int unitIdx = u;
 
-            LinearLayout nodeWrapper = new LinearLayout(this);
-            nodeWrapper.setOrientation(LinearLayout.VERTICAL);
-            nodeWrapper.setGravity(Gravity.CENTER_HORIZONTAL);
-            nodeWrapper.setPadding(0, dp(6), 0, dp(6));
+            LinearLayout unitBox = new LinearLayout(this);
+            unitBox.setOrientation(LinearLayout.VERTICAL);
+            unitBox.setPadding(dp(16), dp(14), dp(16), dp(14));
+            unitBox.setBackground(roundedBox(Color.rgb(248, 250, 252), 16, DUO_BORDER, 1));
+            LinearLayout.LayoutParams unitParams = new LinearLayout.LayoutParams(-1, -2);
+            unitParams.bottomMargin = dp(12);
 
-            LinearLayout titleBox = new LinearLayout(this);
-            titleBox.setOrientation(LinearLayout.VERTICAL);
-            titleBox.setPadding(dp(16), dp(12), dp(16), dp(12));
-            int boxBg = isCurrent ? DUO_GREEN : (isCompleted ? Color.rgb(240, 243, 246) : Color.rgb(248, 250, 252));
-            titleBox.setBackground(roundedBox(boxBg, 16, isCurrent ? DUO_GREEN_DARK : DUO_BORDER, 1));
+            TextView unitTitleView = text(unitTitles[u], 18, DUO_TEXT, true);
+            unitBox.addView(unitTitleView);
 
-            TextView unitNum = text("UNITÀ " + (i + 1), 11, isCurrent ? WHITE : DUO_MUTED, true);
-            titleBox.addView(unitNum);
+            TextView unitDescView = text(unitDescriptions[u], 13, DUO_MUTED, false);
+            unitDescView.setPadding(0, dp(2), 0, dp(10));
+            unitBox.addView(unitDescView);
 
-            TextView unitName = text(unitTitles[i], 16, isCurrent ? WHITE : DUO_TEXT, true);
-            unitName.setPadding(0, dp(2), 0, 0);
-            titleBox.addView(unitName);
+            // Lessons in unit
+            for (int l = 0; l < lessonTitles.length; l++) {
+                final int lessonIdx = l;
+                LinearLayout lessonRow = new LinearLayout(this);
+                lessonRow.setOrientation(LinearLayout.HORIZONTAL);
+                lessonRow.setGravity(Gravity.CENTER_VERTICAL);
+                lessonRow.setPadding(dp(12), dp(10), dp(12), dp(10));
+                lessonRow.setBackground(roundedBox(WHITE, 12, DUO_GREEN, 1));
 
-            LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-1, -2);
-            titleParams.bottomMargin = dp(8);
-            nodeWrapper.addView(titleBox, titleParams);
+                TextView lessonText = text("Lezione " + (l + 1) + ": " + lessonTitles[l], 15, DUO_TEXT, true);
+                lessonRow.addView(lessonText, new LinearLayout.LayoutParams(0, -2, 1));
 
-            TextView nodeBtn = text(isCompleted ? "★" : (isCurrent ? "▶" : "🔓"), 20, WHITE, true);
-            nodeBtn.setGravity(Gravity.CENTER);
-            int circleBg = isCurrent ? DUO_GREEN : DUO_BLUE;
-            nodeBtn.setBackground(roundedBox(circleBg, 32, circleBg, 0));
+                TextView startBtn = text("INIZIA ▶", 13, DUO_GREEN, true);
+                lessonRow.addView(startBtn);
 
-            LinearLayout.LayoutParams circleParams = new LinearLayout.LayoutParams(dp(56), dp(56));
-            circleParams.gravity = Gravity.CENTER_HORIZONTAL;
-            nodeWrapper.addView(nodeBtn, circleParams);
+                LinearLayout.LayoutParams lessonParams = new LinearLayout.LayoutParams(-1, -2);
+                lessonParams.topMargin = dp(6);
+                unitBox.addView(lessonRow, lessonParams);
 
-            // Click to start lesson (fully unlocked, no locks)
-            nodeBtn.setOnClickListener(v -> startLesson(unitId));
-            titleBox.setOnClickListener(v -> startLesson(unitId));
+                lessonRow.setOnClickListener(v -> startLesson(unitIdx, lessonIdx));
+            }
 
-            page.addView(nodeWrapper);
+            page.addView(unitBox, unitParams);
         }
 
         addBottomNav("home");
     }
 
-    private void showLanguageSelector() {
+    private void showCoursesPage() {
+        inCourses = true;
         buildPage();
-        TextView title = text("Seleziona la lingua", 22, DUO_TEXT, true);
+        TextView title = text("Seleziona Corso", 22, DUO_TEXT, true);
         title.setPadding(0, 0, 0, 16);
         page.addView(title);
 
-        for (int i = 0; i < languageNames.length; i++) {
-            final int langIdx = i;
-            LinearLayout langRow = new LinearLayout(this);
-            langRow.setOrientation(LinearLayout.HORIZONTAL);
-            langRow.setGravity(Gravity.CENTER_VERTICAL);
-            langRow.setPadding(dp(16), dp(16), dp(16), dp(16));
+        for (int i = 0; i < courses.length; i++) {
+            final int cIdx = i;
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(16), dp(16), dp(16), dp(16));
 
-            boolean active = (i == currentLanguageIndex);
-            langRow.setBackground(roundedBox(active ? DUO_GREEN_BG : Color.rgb(248, 250, 252), 16, active ? DUO_GREEN : DUO_BORDER, active ? 2 : 1));
+            boolean active = (i == currentCourseIndex);
+            row.setBackground(roundedBox(active ? DUO_GREEN_BG : Color.rgb(248, 250, 252), 16, active ? DUO_GREEN : DUO_BORDER, active ? 2 : 1));
 
-            TextView flagName = text(languageFlags[i] + "   " + languageNames[i], 18, DUO_TEXT, true);
-            langRow.addView(flagName, new LinearLayout.LayoutParams(0, -2, 1));
+            TextView name = text(courseFlags[i] + "   " + courses[i], 18, DUO_TEXT, true);
+            row.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
 
             if (active) {
-                TextView activeBadge = text("Attiva", 14, DUO_GREEN_DARK, true);
-                langRow.addView(activeBadge);
+                row.addView(text("Attivo", 14, DUO_GREEN_DARK, true));
             }
 
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
             params.bottomMargin = dp(12);
-            page.addView(langRow, params);
+            page.addView(row, params);
 
-            langRow.setOnClickListener(v -> {
-                currentLanguageIndex = langIdx;
+            row.setOnClickListener(v -> {
+                currentCourseIndex = cIdx;
                 showHome();
             });
         }
@@ -269,20 +277,128 @@ public class MainActivity extends Activity {
         addButton("Torna al percorso", DUO_BLUE, WHITE, this::showHome);
     }
 
-    private void startLesson(int unit) {
-        lessonUnit = unit;
-        reviewMode = false;
-        questionIndex = 0;
-        selectedAnswer = -1;
-        correctAnswers = 0;
-        showQuestion();
+    private void showShop() {
+        inShop = true;
+        buildPage();
+        TextView title = text("Negozio", 22, DUO_TEXT, true);
+        title.setPadding(0, 0, 0, 16);
+        page.addView(title);
+
+        // Shop items matching duolingo-clone shop page
+        addShopItem("❤️ Ricarica Cuori", "Ripristina subito i tuoi cuori al massimo.", "GRATIS");
+        addShopItem("⚡ Cuori Illimitati (PRO)", "Gioca senza mai perdere cuori come su duolingo-clone.", "ATTIVO");
+
+        addBottomNav("shop");
     }
 
-    private void startReview() {
-        reviewMode = true;
-        questionIndex = 0;
-        selectedAnswer = -1;
-        correctAnswers = 0;
+    private void addShopItem(String name, String desc, String price) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(16), dp(16), dp(16), dp(16));
+        card.setBackground(roundedBox(Color.rgb(248, 250, 252), 16, DUO_BORDER, 1));
+
+        card.addView(text(name, 18, DUO_TEXT, true));
+        TextView d = text(desc, 13, DUO_MUTED, false);
+        d.setPadding(0, dp(4), 0, dp(12));
+        card.addView(d);
+
+        TextView btn = text(price, 14, DUO_GREEN, true);
+        btn.setGravity(Gravity.CENTER);
+        btn.setPadding(dp(12), dp(8), dp(12), dp(8));
+        btn.setBackground(roundedBox(DUO_GREEN_BG, 12, DUO_GREEN, 1));
+        card.addView(btn, new LinearLayout.LayoutParams(-2, -2));
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.bottomMargin = dp(12);
+        page.addView(card, params);
+
+        btn.setOnClickListener(v -> Toast.makeText(this, "Acquisto completato con successo!", Toast.LENGTH_SHORT).show());
+    }
+
+    private void showLeaderboard() {
+        inLeaderboard = true;
+        buildPage();
+        TextView title = text("Classifica Community", 22, DUO_TEXT, true);
+        title.setPadding(0, 0, 0, 16);
+        page.addView(title);
+
+        // Top learners matching duolingo-clone leaderboard query
+        String[] users = {"Sanidhya Verma", "Maria Rossi", "Jack (Tu)", "Giovanni Bianchi", "Sofia Romano"};
+        int[] pts = {1420, 1280, preferences.getInt("xp", 350), 950, 820};
+
+        for (int i = 0; i < users.length; i++) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(16), dp(14), dp(16), dp(14));
+            row.setBackground(roundedBox(Color.rgb(248, 250, 252), 16, DUO_BORDER, 1));
+
+            TextView rank = text((i + 1) + "°", 16, i == 0 ? Color.rgb(255, 180, 0) : DUO_TEXT, true);
+            rank.setPadding(0, 0, dp(16), 0);
+            row.addView(rank);
+
+            TextView uname = text(users[i], 16, DUO_TEXT, true);
+            row.addView(uname, new LinearLayout.LayoutParams(0, -2, 1));
+
+            TextView points = text(pts[i] + " XP", 16, Color.rgb(168, 85, 247), true);
+            row.addView(points);
+
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+            params.bottomMargin = dp(10);
+            page.addView(row, params);
+        }
+
+        addBottomNav("leaderboard");
+    }
+
+    private void showQuests() {
+        inQuests = true;
+        buildPage();
+        TextView title = text("Missioni e Obiettivi", 22, DUO_TEXT, true);
+        title.setPadding(0, 0, 0, 16);
+        page.addView(title);
+
+        addQuestItem("Guadagna 20 XP", preferences.getInt("today_xp", 0), 20);
+        addQuestItem("Guadagna 50 XP", preferences.getInt("today_xp", 0), 50);
+        addQuestItem("Guadagna 100 XP", preferences.getInt("today_xp", 0), 100);
+
+        addBottomNav("quests");
+    }
+
+    private void addQuestItem(String title, int current, int target) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(16), dp(14), dp(16), dp(14));
+        card.setBackground(roundedBox(Color.rgb(248, 250, 252), 16, DUO_BORDER, 1));
+
+        card.addView(text(title, 16, DUO_TEXT, true));
+
+        ProgressBar pBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        pBar.setMax(target);
+        pBar.setProgress(Math.min(current, target));
+        pBar.setProgressTintList(android.content.res.ColorStateList.valueOf(DUO_GREEN));
+        pBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(DUO_BORDER));
+
+        LinearLayout.LayoutParams pbParams = new LinearLayout.LayoutParams(-1, dp(8));
+        pbParams.topMargin = dp(8);
+        pbParams.bottomMargin = dp(4);
+        card.addView(pBar, pbParams);
+
+        TextView prog = text(Math.min(current, target) + " / " + target + " XP", 12, DUO_MUTED, false);
+        card.addView(prog);
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.bottomMargin = dp(12);
+        page.addView(card, params);
+    }
+
+    private void startLesson(int unit, int lesson) {
+        currentUnitIndex = unit;
+        currentLessonIndex = lesson;
+        inLesson = true;
+        challengeIndex = 0;
+        selectedOption = -1;
+        correctCount = 0;
         showQuestion();
     }
 
@@ -299,7 +415,7 @@ public class MainActivity extends Activity {
 
         ProgressBar pb = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         pb.setMax(QUESTIONS_PER_UNIT);
-        pb.setProgress(questionIndex + 1);
+        pb.setProgress(challengeIndex + 1);
         pb.setProgressTintList(android.content.res.ColorStateList.valueOf(DUO_GREEN));
         pb.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(DUO_BORDER));
         LinearLayout.LayoutParams pbParams = new LinearLayout.LayoutParams(0, dp(12), 1);
@@ -311,7 +427,7 @@ public class MainActivity extends Activity {
 
         page.addView(topBar, new LinearLayout.LayoutParams(-1, -2));
 
-        TextView qTitle = text("Traduci questa frase", 22, DUO_TEXT, true);
+        TextView qTitle = text("Traduci questa frase (duolingo-clone challenge)", 22, DUO_TEXT, true);
         qTitle.setPadding(0, dp(24), 0, dp(16));
         page.addView(qTitle);
 
@@ -319,23 +435,21 @@ public class MainActivity extends Activity {
         bubble.setPadding(dp(16), dp(16), dp(16), dp(16));
         bubble.setBackground(roundedBox(Color.rgb(247, 250, 252), 16, DUO_BORDER, 1));
 
-        int promptIdx = (lessonUnit * QUESTIONS_PER_UNIT + questionIndex) % prompts.length;
-        TextView promptText = text(prompts[promptIdx], 20, DUO_TEXT, true);
+        int qIdx = challengeIndex % questions.length;
+        TextView promptText = text(questions[qIdx], 20, DUO_TEXT, true);
         bubble.addView(promptText);
 
         LinearLayout.LayoutParams bubbleParams = new LinearLayout.LayoutParams(-1, -2);
         bubbleParams.bottomMargin = dp(24);
         page.addView(bubble, bubbleParams);
 
-        int[] currentChoicesIdx = {promptIdx, (promptIdx + 1) % choices.length, (promptIdx + 2) % choices.length};
-        for (int i = 0; i < 3; i++) {
-            final int choiceNum = i;
-            String choiceStr = choices[currentChoicesIdx[0]][i];
-
-            TextView choiceBox = text(choiceStr, 16, DUO_TEXT, true);
+        String[] currentOpts = options[qIdx];
+        for (int i = 0; i < currentOpts.length; i++) {
+            final int optNum = i;
+            TextView choiceBox = text(currentOpts[i], 16, DUO_TEXT, true);
             choiceBox.setPadding(dp(16), dp(16), dp(16), dp(16));
 
-            boolean isSelected = (selectedAnswer == i);
+            boolean isSelected = (selectedOption == i);
             int bg = isSelected ? DUO_BLUE_BG : WHITE;
             int border = isSelected ? DUO_BLUE : DUO_BORDER;
             choiceBox.setBackground(roundedBox(bg, 16, border, 2));
@@ -345,22 +459,22 @@ public class MainActivity extends Activity {
             page.addView(choiceBox, choiceParams);
 
             choiceBox.setOnClickListener(v -> {
-                if (selectedAnswer == -1) {
-                    selectedAnswer = choiceNum;
+                if (selectedOption == -1) {
+                    selectedOption = optNum;
                     showQuestion();
                 }
             });
         }
 
-        if (selectedAnswer == -1) {
+        if (selectedOption == -1) {
             addButton("VERIFICA", Color.rgb(229, 231, 235), Color.rgb(156, 163, 175), () -> {});
         } else {
-            boolean correct = (selectedAnswer == answers[promptIdx]);
+            boolean correct = (selectedOption == correctAnswers[qIdx]);
             if (correct) {
                 LinearLayout feedback = new LinearLayout(this);
                 feedback.setOrientation(LinearLayout.VERTICAL);
                 feedback.setPadding(dp(16), dp(14), dp(16), dp(14));
-                feedback.setBackground(roundedBox(COLOR_GREEN_BG_VAL(), 16, DUO_GREEN, 1));
+                feedback.setBackground(roundedBox(DUO_GREEN_BG, 16, DUO_GREEN, 1));
                 feedback.addView(text("Ottimo lavoro!", 18, DUO_GREEN_DARK, true));
 
                 LinearLayout.LayoutParams fbParams = new LinearLayout.LayoutParams(-1, -2);
@@ -368,8 +482,8 @@ public class MainActivity extends Activity {
                 page.addView(feedback, fbParams);
 
                 addButton("CONTINUA", DUO_GREEN, WHITE, () -> {
-                    correctAnswers++;
-                    proceedLesson(true);
+                    correctCount++;
+                    proceedLesson();
                 });
             } else {
                 LinearLayout feedback = new LinearLayout(this);
@@ -377,105 +491,38 @@ public class MainActivity extends Activity {
                 feedback.setPadding(dp(16), dp(14), dp(16), dp(14));
                 feedback.setBackground(roundedBox(DUO_CORAL_BG, 16, DUO_CORAL, 1));
                 feedback.addView(text("Risposta errata", 18, DUO_CORAL, true));
-                feedback.addView(text("La risposta corretta è: " + choices[currentChoicesIdx[0]][answers[promptIdx]], 14, DUO_TEXT, false));
+                feedback.addView(text("La risposta corretta è: " + currentOpts[correctAnswers[qIdx]], 14, DUO_TEXT, false));
 
                 LinearLayout.LayoutParams fbParams = new LinearLayout.LayoutParams(-1, -2);
                 fbParams.bottomMargin = dp(12);
                 page.addView(feedback, fbParams);
 
-                addButton("CONTINUA", DUO_CORAL, WHITE, () -> {
-                    proceedLesson(false);
-                });
+                addButton("CONTINUA", DUO_CORAL, WHITE, this::proceedLesson);
             }
         }
     }
 
-    private int COLOR_GREEN_BG_VAL() { return DUO_GREEN_BG; }
-
-    private void proceedLesson(boolean correct) {
-        if (questionIndex < QUESTIONS_PER_UNIT - 1) {
-            questionIndex++;
-            selectedAnswer = -1;
+    private void proceedLesson() {
+        if (challengeIndex < QUESTIONS_PER_UNIT - 1) {
+            challengeIndex++;
+            selectedOption = -1;
             showQuestion();
         } else {
             SharedPreferences.Editor editor = preferences.edit();
-            int xpEarned = correctAnswers * 5 + 10;
+            int xpEarned = correctCount * 10 + 20;
             editor.putInt("xp", preferences.getInt("xp", 0) + xpEarned);
             editor.putInt("today_xp", preferences.getInt("today_xp", 0) + xpEarned);
 
-            if (!reviewMode) {
-                String completedKey = "lessons_completed_" + currentLanguageIndex;
-                int currentCompleted = preferences.getInt(completedKey, 0);
-                if (lessonUnit >= currentCompleted) {
-                    editor.putInt(completedKey, currentCompleted + 1);
-                }
-                updateStreak(editor);
+            String completedKey = "lessons_completed_" + currentCourseIndex + "_" + currentUnitIndex;
+            int currentCompleted = preferences.getInt(completedKey, 0);
+            if (currentLessonIndex >= currentCompleted) {
+                editor.putInt(completedKey, currentCompleted + 1);
             }
             editor.apply();
+
+            Toast.makeText(this, "Lezione completata! +" + xpEarned + " XP 🎉", Toast.LENGTH_LONG).show();
             showHome();
         }
-    }
-
-    private void updateStreak(SharedPreferences.Editor editor) {
-        String today = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
-        String lastDay = preferences.getString("last_day", "");
-        if (!today.equals(lastDay)) {
-            Calendar cal = Calendar.getInstance();
-            cal.add(Calendar.DAY_OF_YEAR, -1);
-            String yesterday = new SimpleDateFormat("yyyyMMdd", Locale.US).format(cal.getTime());
-            int streak = yesterday.equals(lastDay) ? preferences.getInt("streak", 0) + 1 : 1;
-            editor.putString("last_day", today).putInt("streak", streak);
-        }
-    }
-
-    private void showReview() {
-        buildPage();
-        TextView title = text("Ripasso", 22, DUO_TEXT, true);
-        title.setPadding(0, 0, 0, 12);
-        page.addView(title);
-
-        LinearLayout desc = new LinearLayout(this);
-        desc.setPadding(dp(16), dp(16), dp(16), dp(16));
-        desc.setBackground(roundedBox(DUO_BLUE_BG, 16, DUO_BLUE, 1));
-        desc.addView(text("Esercitati liberamente senza limiti per guadagnare XP extra.", 16, DUO_TEXT, false));
-
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-        params.bottomMargin = dp(24);
-        page.addView(desc, params);
-
-        addButton("INIZIA RIPASSO", DUO_BLUE, WHITE, this::startReview);
-        addBottomNav("review");
-    }
-
-    private void showProfile() {
-        buildPage();
-        TextView title = text("Profilo utente", 22, DUO_TEXT, true);
-        title.setPadding(0, 0, 0, 16);
-        page.addView(title);
-
-        addStatCard("PUNTI XP TOTALI", String.valueOf(preferences.getInt("xp", 0)), DUO_GREEN);
-        addStatCard("GIORNI DI SERIE (STREAK)", preferences.getInt("streak", 0) + " giorni", Color.rgb(255, 140, 0));
-        addStatCard("CUORI DISPONIBILI", "Illimitati ❤️", DUO_CORAL);
-
-        addBottomNav("profile");
-    }
-
-    private void addStatCard(String label, String value, int accentColor) {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(16), dp(14), dp(16), dp(14));
-        card.setBackground(roundedBox(Color.rgb(248, 250, 252), 16, DUO_BORDER, 1));
-
-        TextView lbl = text(label, 12, DUO_MUTED, true);
-        card.addView(lbl);
-
-        TextView val = text(value, 24, accentColor, true);
-        val.setPadding(0, dp(4), 0, 0);
-        card.addView(val);
-
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-        params.bottomMargin = dp(12);
-        page.addView(card, params);
     }
 
     private void addBottomNav(String selected) {
@@ -485,18 +532,20 @@ public class MainActivity extends Activity {
         nav.setBackgroundColor(WHITE);
         nav.setPadding(dp(8), dp(8), dp(8), dp(8));
 
-        String[] labels = {"🏠 Percorso", "💡 Ripasso", "👤 Profilo"};
-        String[] keys = {"home", "review", "profile"};
+        String[] labels = {"🏠 Percorso", "🛒 Negozio", "🏆 Classifica", "🎯 Missioni"};
+        String[] keys = {"home", "shop", "leaderboard", "quests"};
 
         for (int i = 0; i < labels.length; i++) {
             final String key = keys[i];
-            TextView item = text(labels[i], 14, selected.equals(key) ? DUO_GREEN : DUO_MUTED, selected.equals(key));
+            boolean isSel = selected.equals(key);
+            TextView item = text(labels[i], 12, isSel ? DUO_GREEN : DUO_MUTED, isSel);
             item.setGravity(Gravity.CENTER);
             nav.addView(item, new LinearLayout.LayoutParams(0, dp(48), 1));
             item.setOnClickListener(v -> {
                 if ("home".equals(key)) showHome();
-                else if ("review".equals(key)) showReview();
-                else showProfile();
+                else if ("shop".equals(key)) showShop();
+                else if ("leaderboard".equals(key)) showLeaderboard();
+                else if ("quests".equals(key)) showQuests();
             });
         }
         ((LinearLayout) ((View) page.getParent()).getParent()).addView(nav, new LinearLayout.LayoutParams(-1, -2));
