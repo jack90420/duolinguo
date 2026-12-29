@@ -21,15 +21,17 @@ jobs:
         java-version: '17'
 
     - name: Setup Android SDK
-      uses: android-actions/setup-android@v2
+      uses: android-actions/setup-android@v3
 
-    - name: Build with standard gradle command via SDK manager
+    - name: Download Gradle
       run: |
-        export ANDROID_HOME=$ANDROID_SDK_ROOT
-        mvn --version || true
-        # Install gradle via apt or sdkman if needed, or use mvn/gradle if preinstalled
-        sudo apt-get update && sudo apt-get install -y gradle
-        gradle assembleDebug
+        wget https://services.gradle.org/distributions/gradle-8.13-bin.zip
+        unzip -q gradle-8.13-bin.zip
+        sudo mv gradle-8.13 /opt/gradle
+        sudo ln -s /opt/gradle/bin/gradle /usr/bin/gradle
+
+    - name: Build debug APK
+      run: gradle assembleDebug
 
     - name: Upload APK artifact
       uses: actions/upload-artifact@v4
