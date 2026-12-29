@@ -23,11 +23,12 @@ jobs:
     - name: Setup Android SDK
       uses: android-actions/setup-android@v3
 
-    - name: Install Gradle
-      uses: gradle/actions/setup-gradle@v3
+    - name: Download Gradle Wrapper files
+      run: |
+        gradle wrapper --gradle-version 8.13
 
-    - name: Build debug APK with Gradle
-      run: gradle assembleDebug
+    - name: Build debug APK with Gradle Wrapper
+      run: ./gradlew assembleDebug
 
     - name: Upload APK artifact
       uses: actions/upload-artifact@v4
