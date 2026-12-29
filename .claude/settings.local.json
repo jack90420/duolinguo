@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "git push",
+      "git tag", 
+      "git commit",
+      "clone",
+      "craft-anything",
+      "gh",
+      "gradle",
+      "cargo"
+    ]
+  }
+}
