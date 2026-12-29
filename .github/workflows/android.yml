@@ -20,7 +20,10 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    - name: Build with Gradle (Auto SDK)
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v2
+
+    - name: Build with Gradle
       uses: gradle/actions/setup-gradle@v3
       with:
         arguments: assembleDebug
