@@ -20,29 +20,11 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    - name: Install Android SDK & Build Tools via sdkmanager
-      run: |
-        export ANDROID_HOME=$HOME/android-sdk
-        mkdir -p $ANDROID_HOME/cmdline-tools
-        wget https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-        unzip -q commandlinetools-linux-11076708_latest.zip
-        mkdir -p $ANDROID_HOME/cmdline-tools/latest
-        mv cmdline-tools/* $ANDROID_HOME/cmdline-tools/latest/
-        export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
-        yes | sdkmanager --licenses
-        sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v3
 
-    - name: Download Gradle
-      run: |
-        wget https://services.gradle.org/distributions/gradle-8.13-bin.zip
-        unzip -q gradle-8.13-bin.zip
-        sudo mv gradle-8.13 /opt/gradle
-        sudo ln -s /opt/gradle/bin/gradle /usr/bin/gradle
-
-    - name: Build debug APK
-      run: |
-        export ANDROID_HOME=$HOME/android-sdk
-        gradle assembleDebug
+    - name: Build debug APK with gradlew
+      run: ./gradlew assembleDebug
 
     - name: Upload APK artifact
       uses: actions/upload-artifact@v4
