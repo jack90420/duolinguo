@@ -20,18 +20,10 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    - name: Setup Android SDK
-      uses: android-actions/setup-android@v2
-
-    - name: Download and Setup Gradle Wrapper
-      run: |
-        wget https://services.gradle.org/distributions/gradle-8.13-bin.zip
-        unzip -q gradle-8.13-bin.zip
-        gradle-8.13/bin/gradle wrapper --gradle-version 8.13
-        chmod +x gradlew
-
-    - name: Build Debug APK with Gradle Wrapper
-      run: ./gradlew assembleDebug
+    - name: Build with Gradle (Auto SDK)
+      uses: gradle/actions/setup-gradle@v3
+      with:
+        arguments: assembleDebug
 
     - name: Upload APK artifact
       uses: actions/upload-artifact@v4
