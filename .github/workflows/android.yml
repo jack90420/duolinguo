@@ -20,13 +20,15 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    - name: Setup Android SDK
-      uses: android-actions/setup-android@v3
-
-    - name: Build with Gradle
-      uses: gradle/actions/setup-gradle@v3
+    - name: Build Debug APK
+      uses: reactivecircus/android-emulator-runner@v2
       with:
-        arguments: assembleDebug
+        api-level: 34
+        target: default
+        arch: x86_64
+        disable-animations: true
+        force-avd-creation: false
+        script: ./gradlew assembleDebug
 
     - name: Upload APK artifact
       uses: actions/upload-artifact@v4
