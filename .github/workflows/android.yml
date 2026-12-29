@@ -20,11 +20,15 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    - name: Build with Gradle
-      uses: gradle/actions/setup-gradle@v3
-      with:
-        arguments: assembleDebug
-        gradle-version: wrapper
+    - name: Install Gradle 8.13 explicitly
+      run: |
+        wget https://services.gradle.org/distributions/gradle-8.13-bin.zip
+        unzip -q gradle-8.13-bin.zip
+        sudo mv gradle-8.13 /opt/gradle
+        sudo ln -s /opt/gradle/bin/gradle /usr/bin/gradle
+
+    - name: Build debug APK
+      run: gradle assembleDebug
 
     - name: Upload APK artifact
       uses: actions/upload-artifact@v4
