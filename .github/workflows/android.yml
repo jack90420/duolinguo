@@ -23,11 +23,13 @@ jobs:
     - name: Setup Android SDK
       uses: android-actions/setup-android@v2
 
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew || true
-
-    - name: Build debug APK with gradlew
-      run: ./gradlew assembleDebug
+    - name: Build with standard gradle command via SDK manager
+      run: |
+        export ANDROID_HOME=$ANDROID_SDK_ROOT
+        mvn --version || true
+        # Install gradle via apt or sdkman if needed, or use mvn/gradle if preinstalled
+        sudo apt-get update && sudo apt-get install -y gradle
+        gradle assembleDebug
 
     - name: Upload APK artifact
       uses: actions/upload-artifact@v4
