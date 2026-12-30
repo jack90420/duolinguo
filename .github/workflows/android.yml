@@ -23,15 +23,10 @@ jobs:
     - name: Setup Android SDK
       uses: android-actions/setup-android@v3
 
-    - name: Download Gradle Distribution and Generate Wrapper
-      run: |
-        wget https://services.gradle.org/distributions/gradle-8.13-bin.zip
-        unzip -q gradle-8.13-bin.zip
-        gradle-8.13/bin/gradle wrapper --gradle-version 8.13
-        chmod +x gradlew
-
-    - name: Build Debug APK with Gradle Wrapper
-      run: ./gradlew assembleDebug
+    - name: Build with Gradle
+      uses: gradle/actions/setup-gradle@v3
+      with:
+        arguments: assembleDebug
 
     - name: Upload APK artifact
       uses: actions/upload-artifact@v4
